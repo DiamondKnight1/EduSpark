@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kuis Edukasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .screen {
+            padding: 20px;
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background-color: #4e54c8;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #3a3f9e;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #4e54c8;
+            color: #4e54c8;
+        }
+
+        .btn-outline:hover {
+            background-color: #4e54c8;
+            color: white;
+        }
+
+        .btn-category {
+            background-color: #f0f0f0;
+            color: #333;
+            text-align: left;
+            padding-left: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-category:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-category i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .question-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: #f5f5f5;
+        }
+
+        .option.selected {
+            border-color: #4e54c8;
+            background-color: #e8eaf6;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background-color: #ffebee;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            height: 5px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #4e54c8;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            margin: 0 auto 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+        }
+
+        .score-text {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .review-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .review-question {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .review-answer {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .correct-answer {
+            color: #4caf50;
+            font-weight: 500;
+        }
+
+        .incorrect-answer {
+            color: #f44336;
+            text-decoration: line-through;
+        }
+
+        .icon {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-button hidden" id="backButton">←</button>
+            <h1>Edu Spark</h1>
+            <div class="subtitle">Pengen belajar dengan cara unik? cobain Edu Spark</div>
+        </header>
+
+        <!-- Layar Menu Utama -->
+        <div class="screen active" id="mainMenu">
+            <div class="question-container">
+                <h2>Pilih Level</h2>
+                <div class="options">
+                    <button class="btn btn-category" data-level="SD">
+                        <i></i> Pemula
+                    </button>
+                    <button class="btn btn-category" data-level="SMP">
+                        <i></i> Menengah
+                    </button>
+                    <button class="btn btn-category" data-level="SMA">
+                        <i></i> Pro
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layar Pilih Mata Pelajaran -->
+        <div class="screen" id="subjectMenu">
+            <div class="question-container">
+                <h2>Pilih Mata Pelajaran</h2>
+                <div class="options">
+                    <button class="btn btn-category" data-subject="Matematika">
+                        <i></i> Matematika
+                    </button>
+                    <button class="btn btn-category" data-subject="IPA">
+                        <i></i> Ilmu Pengetahuan Alam
+                    </button>
+                    <button class="btn btn-category" data-subject="Bahasa Indonesia">
+                        <i></i> Bahasa Indonesia
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layar Kuis -->
+        <div class="screen" id="quizScreen">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Pertanyaan 1 dari 5</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-outline" id="prevButton">Sebelumnya</button>
+                <button class="btn" id="nextButton">Selanjutnya</button>
+            </div>
+        </div>
+
+        <!-- Layar Hasil -->
+        <div class="screen" id="resultScreen">
+            <div class="result-screen">
+                <div class="score-circle">
+                    <div class="score-value" id="scoreValue">0</div>
+                    <div class="score-text">Nilai</div>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+                <button class="btn" id="reviewButton">Lihat Jawaban</button>
+                <button class="btn btn-outline" id="restartButton">Main Lagi</button>
+            </div>
+        </div>
+
+        <!-- Layar Review Jawaban -->
+        <div class="screen" id="reviewScreen">
+            <div class="question-container">
+                <h2>Review Jawaban</h2>
+                <div id="reviewContainer"></div>
+                <button class="btn" id="backToResults">Kembali ke Hasil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data kuis
+        const quizData = {
+            SD: {
+                Matematika: [
+                    {
+                        question: "Berapakah hasil dari 25 + 17?",
+                        options: ["42", "32", "52", "35"],
+                        answer: 0
+                    },
+                    {
+                        question: "Jika sebuah persegi memiliki sisi 5 cm, berapa kelilingnya?",
+                        options: ["10 cm", "15 cm", "20 cm", "25 cm"],
+                        answer: 2
+                    },
+                    {
+                        question: "Berapakah hasil dari 8 × 7?",
+                        options: ["48", "56", "64", "72"],
+                        answer: 1
+                    },
+                    {
+                        question: "Manakah bilangan yang merupakan bilangan prima?",
+                        options: ["9", "15", "17", "21"],
+                        answer: 2
+                    },
+                    {
+                        question: "Berapakah hasil dari 72 ÷ 8?",
+                        options: ["7", "8", "9", "10"],
+                        answer: 2
+                    }
+                ],
+                IPA: [
+                    {
+                        question: "Bagian tumbuhan yang berfungsi untuk menyerap air dan mineral dari tanah adalah...",
+                        options: ["Daun", "Batang", "Akar", "Bunga"],
+                        answer: 2
+                    },
+                    {
+                        question: "Hewan yang berkembang biak dengan cara bertelur disebut...",
+                        options: ["Ovipar", "Vivipar", "Ovovivipar", "Mamalia"],
+                        answer: 0
+                    },
+                    {
+                        question: "Planet terdekat dengan matahari adalah...",
+                        options: ["Venus", "Bumi", "Mars", "Merkurius"],
+                        answer: 3
+                    },
+                    {
+                        question: "Proses perubahan wujud dari cair menjadi gas disebut...",
+                        options: ["Membeku", "Mencair", "Menguap", "Mengembun"],
+                        answer: 2
+                    },
+                    {
+                        question: "Sumber energi utama bagi kehidupan di bumi adalah...",
+                        options: ["Air", "Angin", "Matahari", "Tanah"],
+                        answer: 2
+                    }
+                ],
+                "Bahasa Indonesia": [
+                    {
+                        question: "Kata tanya yang digunakan untuk menanyakan waktu adalah...",
+                        options: ["Apa", "Siapa", "Kapan", "Di mana"],
+                        answer: 2
+                    },
+                    {
+                        question: "Kalimat yang mengandung perintah disebut kalimat...",
+                        options: ["Tanya", "Berita", "Seru", "Perintah"],
+                        answer: 3
+                    },
+                    {
+                        question: "Sinonim dari kata 'pandai' adalah...",
+                        options: ["Bodoh", "Rajin", "Cerdas", "Malas"],
+                        answer: 2
+                    },
+                    {
+                        question: "Ayah pergi ke kantor. Predikat dalam kalimat tersebut adalah...",
+                        options: ["Ayah", "pergi", "ke", "kantor"],
+                        answer: 1
+                    },
+                    {
+                        question: "Antonim dari kata 'tinggi' adalah...",
+                        options: ["Panjang", "Pendek", "Besar", "Lebar"],
+                        answer: 1
+                    }
+                ]
+            },
+            SMP: {
+                Matematika: [
+                    {
+                        question: "Berapakah hasil dari 3² + 4²?",
+                        options: ["7", "12", "25", "5"],
+                        answer: 2
+                    },
+                    {
+                        question: "Jika x + 5 = 12, maka nilai x adalah...",
+                        options: ["7", "17", "-7", "5"],
+                        answer: 0
+                    },
+                    {
+                        question: "Bentuk sederhana dari 2/3 + 1/4 adalah...",
+                        options: ["3/7", "5/7", "11/12", "3/12"],
+                        answer: 2
+                    },
+                    {
+                        question: "Nilai dari √144 adalah...",
+                        options: ["11", "12", "13", "14"],
+                        answer: 1
+                    },
+                    {
+                        question: "Jika sebuah segitiga memiliki alas 10 cm dan tinggi 8 cm, berapa luasnya?",
+                        options: ["18 cm²", "40 cm²", "80 cm²", "36 cm²"],
+                        answer: 1
+                    }
+                ],
+                IPA: [
+                    {
+                        question: "Organel sel yang berfungsi sebagai tempat berlangsungnya fotosintesis adalah...",
+                        options: ["Mitokondria", "Kloroplas", "Inti sel", "Ribosom"],
+                        answer: 1
+                    },
+                    {
+                        question: "Zat yang dihasilkan oleh tumbuhan pada proses fotosintesis adalah...",
+                        options: ["Oksigen dan air", "Oksigen dan glukosa", "Karbon dioksida dan air", "Karbon dioksida dan glukosa"],
+                        answer: 1
+                    },
+                    {
+                        question: "Planet yang dikenal sebagai planet merah adalah...",
+                        options: ["Venus", "Mars", "Jupiter", "Saturnus"],
+                        answer: 1
+                    },
+                    {
+                        question: "Hukum yang menyatakan bahwa setiap aksi akan menghasilkan reaksi yang sama besar dan berlawanan arah adalah hukum...",
+                        options: ["Newton I", "Newton II", "Newton III", "Archimedes"],
+                        answer: 2
+                    },
+                    {
+                        question: "Bagian telinga yang berfungsi menangkap gelombang suara adalah...",
+                        options: ["Gendang telinga", "Koklea", "Daun telinga", "Saluran eustachius"],
+                        answer: 2
+                    }
+                ],
+                "Bahasa Indonesia": [
+                    {
+                        question: "Kata yang memiliki makna sama atau mirip disebut...",
+                        options: ["Antonim", "Sinonim", "Homonim", "Homograf"],
+                        answer: 1
+                    },
+                    {
+                        question: "Kalimat yang mengandung gagasan utama suatu paragraf disebut...",
+                        options: ["Kalimat penjelas", "Kalimat utama", "Kalimat pendukung", "Kalimat penutup"],
+                        answer: 1
+                    },
+                    {
+                        question: "Penggunaan tanda koma yang tepat terdapat pada kalimat...",
+                        options: ["Ibu membeli, apel jeruk dan mangga.", "Ibu membeli apel, jeruk, dan mangga.", "Ibu, membeli apel jeruk dan mangga.", "Ibu membeli apel jeruk, dan mangga."],
+                        answer: 1
+                    },
+                    {
+                        question: "Kata 'tangan' dalam kalimat 'Dia adalah tangan kanan bosnya' memiliki makna...",
+                        options: ["Denotasi", "Konotasi", "Lugas", "Harfiah"],
+                        answer: 1
+                    },
+                    {
+                        question: "Cerita yang menggambarkan watak dan budi manusia dengan pelakunya hewan disebut...",
+                        options: ["Legenda", "Mite", "Fabel", "Sage"],
+                        answer: 2
+                    }
+                ]
+            },
+            SMA: {
+                Matematika: [
+                    {
+                        question: "Turunan pertama dari f(x) = 3x² + 2x - 5 adalah...",
+                        options: ["6x + 2", "3x + 2", "6x - 5", "x² + x - 5"],
+                        answer: 0
+                    },
+                    {
+                        question: "Nilai dari lim(x→2) (x² - 4)/(x - 2) adalah...",
+                        options: ["0", "2", "4", "Tidak terdefinisi"],
+                        answer: 2
+                    },
+                    {
+                        question: "Jika log 2 = 0,3010 dan log 3 = 0,4771, maka log 6 = ...",
+                        options: ["0,7781", "0,8451", "0,9030", "0,9542"],
+                        answer: 0
+                    },
+                    {
+                        question: "Persamaan garis yang melalui titik (2,3) dan (4,7) adalah...",
+                        options: ["y = 2x - 1", "y = 2x + 1", "y = x + 1", "y = 3x - 3"],
+                        answer: 0
+                    },
+                    {
+                        question: "Nilai dari sin 30° + cos 60° adalah...",
+                        options: ["0", "0.5", "1", "1.5"],
+                        answer: 2
+                    }
+                ],
+                IPA: [
+                    {
+                        question: "Hukum termodinamika pertama berkaitan dengan...",
+                        options: ["Energi kinetik", "Kekekalan energi", "Entropi", "Efisiensi mesin"],
+                        answer: 1
+                    },
+                    {
+                        question: "Struktur DNA berbentuk...",
+                        options: ["Heliks ganda", "Heliks tunggal", "Lurus", "Melingkar"],
+                        answer: 0
+                    },
+                    {
+                        question: "Reaksi kimia yang melepaskan energi panas disebut...",
+                        options: ["Endoterm", "Eksoterm", "Isoterm", "Adiabatik"],
+                        answer: 1
+                    },
+                    {
+                        question: "Organ yang berfungsi menyaring darah dalam sistem ekskresi manusia adalah...",
+                        options: ["Hati", "Paru-paru", "Ginjal", "Kulit"],
+                        answer: 2
+                    },
+                    {
+                        question: "Enzim yang berfungsi mencerna protein adalah...",
+                        options: ["Amilase", "Lipase", "Pepsin", "Sukrase"],
+                        answer: 2
+                    }
+                ],
+                "Bahasa Indonesia": [
+                    {
+                        question: "Gaya bahasa yang menggunakan perbandingan langsung dengan kata 'seperti' atau 'bagaikan' disebut...",
+                        options: ["Metafora", "Personifikasi", "Simile", "Hiperbola"],
+                        answer: 2
+                    },
+                    {
+                        question: "Karangan yang bertujuan meyakinkan pembaca tentang suatu pendapat disebut...",
+                        options: ["Narasi", "Deskripsi", "Eksposisi", "Argumentasi"],
+                        answer: 3
+                    },
+                    {
+                        question: "Kata 'kecil' dalam kalimat 'Dia berasal dari keluarga kecil' memiliki makna...",
+                        options: ["Denotasi", "Konotasi", "Homonim", "Homograf"],
+                        answer: 1
+                    },
+                    {
+                        question: "Kalimat yang mengandung unsur SPOK (Subjek, Predikat, Objek, Keterangan) adalah...",
+                        options: ["Adik menangis.", "Ibu memasak di dapur.", "Buku itu tebal.", "Dia pelari yang cepat."],
+                        answer: 1
+                    },
+                    {
+                        question: "Karya sastra yang menggambarkan kisah hidup seseorang yang ditulis oleh orang lain disebut...",
+                        options: ["Autobiografi", "Biografi", "Memoar", "Catatan harian"],
+                        answer: 1
+                    }
+                ]
+            }
+        };
+
+        // Variabel state aplikasi
+        let currentLevel = '';
+        let currentSubject = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        // Elemen DOM
+        const screens = {
+            mainMenu: document.getElementById('mainMenu'),
+            subjectMenu: document.getElementById('subjectMenu'),
+            quizScreen: document.getElementById('quizScreen'),
+            resultScreen: document.getElementById('resultScreen'),
+            reviewScreen: document.getElementById('reviewScreen')
+        };
+
+        const backButton = document.getElementById('backButton');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevButton = document.getElementById('prevButton');
+        const nextButton = document.getElementById('nextButton');
+        const progressBar = document.getElementById('progressBar');
+        const scoreValue = document.getElementById('scoreValue');
+        const resultMessage = document.getElementById('resultMessage');
+        const reviewButton = document.getElementById('reviewButton');
+        const restartButton = document.getElementById('restartButton');
+        const reviewContainer = document.getElementById('reviewContainer');
+        const backToResults = document.getElementById('backToResults');
+
+        // Event Listeners untuk tombol kategori
+        document.querySelectorAll('[data-level]').forEach(button => {
+            button.addEventListener('click', function() {
+                currentLevel = this.getAttribute('data-level');
+                showScreen('subjectMenu');
+                backButton.classList.remove('hidden');
+            });
+        });
+
+        // Event Listeners untuk tombol mata pelajaran
+        document.querySelectorAll('[data-subject]').forEach(button => {
+            button.addEventListener('click', function() {
+                currentSubject = this.getAttribute('data-subject');
+                startQuiz();
+            });
+        });
+
+        // Event Listeners untuk navigasi
+        backButton.addEventListener('click', goBack);
+        prevButton.addEventListener('click', showPreviousQuestion);
+        nextButton.addEventListener('click', showNextQuestion);
+        reviewButton.addEventListener('click', showReview);
+        restartButton.addEventListener('click', restartQuiz);
+        backToResults.addEventListener('click', () => showScreen('resultScreen'));
+
+        // Fungsi untuk menampilkan layar tertentu
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+            });
+            screens[screenName].classList.add('active');
+        }
+
+        // Fungsi untuk kembali ke layar sebelumnya
+        function goBack() {
+            if (screens.quizScreen.classList.contains('active')) {
+                showScreen('subjectMenu');
+            } else if (screens.subjectMenu.classList.contains('active')) {
+                showScreen('mainMenu');
+                backButton.classList.add('hidden');
+            } else if (screens.resultScreen.classList.contains('active') || screens.reviewScreen.classList.contains('active')) {
+                showScreen('mainMenu');
+                backButton.classList.add('hidden');
+            }
+        }
+
+        // Fungsi memulai kuis
+        function startQuiz() {
+            currentQuestions = quizData[currentLevel][currentSubject];
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            score = 0;
+            
+            showScreen('quizScreen');
+            displayQuestion();
+        }
+
+        // Fungsi menampilkan pertanyaan
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            questionNumber.textContent = `Pertanyaan ${currentQuestionIndex + 1} dari ${currentQuestions.length}`;
+            questionText.textContent = question.question;
+            
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            // Kosongkan dan isi ulang opsi jawaban
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                
+                // Tandai jika sudah dipilih sebelumnya
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Atur status tombol navigasi
+            prevButton.disabled = currentQuestionIndex === 0;
+            nextButton.textContent = currentQuestionIndex === currentQuestions.length - 1 ? 'Selesai' : 'Selanjutnya';
+        }
+
+        // Fungsi memilih opsi jawaban
+        function selectOption(optionIndex) {
+            // Hapus seleksi sebelumnya
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Tandai opsi yang dipilih
+            document.querySelectorAll('.option')[optionIndex].classList.add('selected');
+            
+            // Simpan jawaban pengguna
+            userAnswers[currentQuestionIndex] = optionIndex;
+        }
+
+        // Fungsi menampilkan pertanyaan sebelumnya
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        // Fungsi menampilkan pertanyaan berikutnya
+        function showNextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('Silakan pilih jawaban terlebih dahulu!');
+                return;
+            }
+            
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                calculateScore();
+                showScreen('resultScreen');
+            }
+        }
+
+        // Fungsi menghitung skor
+        function calculateScore() {
+            score = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.answer) {
+                    score++;
+                }
+            });
+            
+            const percentage = (score / currentQuestions.length) * 100;
+            scoreValue.textContent = percentage.toFixed(0);
+            
+            // Tentukan pesan hasil berdasarkan skor
+            if (percentage >= 80) {
+                resultMessage.textContent = "Luar biasa! Pengetahuan Anda sangat baik.";
+            } else if (percentage >= 60) {
+                resultMessage.textContent = "Bagus! Anda memiliki pemahaman yang cukup baik.";
+            } else if (percentage >= 40) {
+                resultMessage.textContent = "Cukup baik. Tingkatkan lagi pemahaman Anda.";
+            } else {
+                resultMessage.textContent = "Perlu belajar lebih giat lagi. Jangan menyerah!";
+            }
+        }
+
+        // Fungsi menampilkan review jawaban
+        function showReview() {
+            reviewContainer.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add('review-item');
+                
+                const questionElement = document.createElement('div');
+                questionElement.classList.add('review-question');
+                questionElement.textContent = `${index + 1}. ${question.question}`;
+                reviewItem.appendChild(questionElement);
+                
+                // Tampilkan jawaban pengguna
+                const userAnswerElement = document.createElement('div');
+                userAnswerElement.classList.add('review-answer');
+                
+                const userAnswerIcon = document.createElement('span');
+                userAnswerIcon.classList.add('icon');
+                
+                if (userAnswers[index] === question.answer) {
+                    userAnswerIcon.textContent = '✓';
+                    userAnswerElement.classList.add('correct-answer');
+                } else {
+                    userAnswerIcon.textContent = '✗';
+                    userAnswerElement.classList.add('incorrect-answer');
+                }
+                
+                userAnswerElement.appendChild(userAnswerIcon);
+                userAnswerElement.appendChild(document.createTextNode(`Jawaban Anda: ${question.options[userAnswers[index]]}`));
+                reviewItem.appendChild(userAnswerElement);
+                
+                // Tampilkan jawaban yang benar jika salah
+                if (userAnswers[index] !== question.answer) {
+                    const correctAnswerElement = document.createElement('div');
+                    correctAnswerElement.classList.add('review-answer', 'correct-answer');
+                    
+                    const correctIcon = document.createElement('span');
+                    correctIcon.classList.add('icon');
+                    correctIcon.textContent = '✓';
+                    
+                    correctAnswerElement.appendChild(correctIcon);
+                    correctAnswerElement.appendChild(document.createTextNode(`Jawaban benar: ${question.options[question.answer]}`));
+                    reviewItem.appendChild(correctAnswerElement);
+                }
+                
+                reviewContainer.appendChild(reviewItem);
+            });
+            
+            showScreen('reviewScreen');
+        }
+
+        // Fungsi memulai ulang kuis
+        function restartQuiz() {
+            showScreen('mainMenu');
+            backButton.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>add('hidden');
+        }
+    </script>
+</body>
+</html>
+</body>
+</html>l>
+</body>
+</html>ml>
+</body>
+</html>l>
+</body>
+</html>
